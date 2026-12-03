@@ -106,6 +106,25 @@ summary.
 
 `example/` is a complete, plain site on the engine: copy what you need.
 
+### A 404 that looks like the site
+
+The engine builds a plain `/404.html` in the site's own layout, and a site
+that wants more writes its own `src/404.html`.
+
+**That is not enough on its own.** Hatchbox's Caddy serves `output/` itself
+and answers an address that is not there with its own bare "404 Not Found",
+without ever reaching Puma — so the page is built and never seen. The Rack
+app does serve it correctly, which is why this does not show up locally.
+
+Tell Caddy to use it, in the app's custom Caddy configuration on Hatchbox:
+
+```
+handle_errors {
+  rewrite * /404.html
+  file_server
+}
+```
+
 ## The data
 
 In `src/_data/nibble/`, shaped as the Nibble API answers:

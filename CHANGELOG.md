@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.3 (3 December 2026)
+
+- **A default `/404.html`**, in the site's own layout, so a site on the
+  engine is not left with the web server's bare "404 Not Found". A site
+  that wants its own writes `src/404.html` and the engine's is left out.
+- README: **the Caddy directive that actually serves it.** Hatchbox's
+  Caddy serves `output/` and answers a miss itself, without reaching Puma,
+  so the page was being built and never seen. The Rack app serves it
+  correctly, which is why it looks fine locally.
+
 ## 0.2.2 (3 December 2026)
 
 - **A site's own `sitemap.xml`, `robots.txt` or `llms.txt` wins.** The

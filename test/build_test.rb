@@ -80,6 +80,24 @@ class BuildTest < Minitest::Test
     assert_includes read(dir, "llms.txt"), "# Example Pizza"
   end
 
+  # A site on the engine used to get no 404 page at all unless it wrote
+  # one, so a visitor at a wrong address met the web server's bare default.
+  def test_there_is_a_404_page
+    page = read(preview[0], "404.html")
+    assert_includes page, "Page not found"
+    # It wears the site's own layout, so it arrives looking like the site.
+    assert_includes page, "<nav>"
+    refute_includes read(preview[0], "sitemap.xml"), "404"
+  end
+
+  def test_a_site_can_write_its_own_404
+    dir, log, ok = build_example_with("404.html",
+      "---\nlayout: default\npermalink: /404.html\n---\nThe site's own 404.\n")
+    assert ok, log
+    assert_includes read(dir, "404.html"), "The site's own 404."
+    refute_includes read(dir, "404.html"), "That page doesn't exist"
+  end
+
   def test_pages_are_in_the_sitemap
     assert_includes read(preview[0], "sitemap.xml"), "/about/"
   end
