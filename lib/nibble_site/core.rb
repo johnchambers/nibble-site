@@ -19,6 +19,7 @@ require_relative "builders/samples"
 require_relative "builders/website_locations"
 require_relative "builders/location_pages"
 require_relative "builders/content_pages"
+require_relative "builders/site_content_wins"
 require_relative "builders/helpers"
 
 module NibbleSite

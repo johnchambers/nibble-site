@@ -16,6 +16,18 @@ module SiteBuild
     [dir, log, status.success?]
   end
 
+  # Builds the example with an extra source file, then removes it, so the
+  # shared preview and live builds keep testing the engine's own defaults.
+  def build_example_with(path, contents, env = {})
+    file = File.join(EXAMPLE, "src", path)
+    raise "#{path} already exists in the example" if File.exist?(file)
+
+    File.write(file, contents)
+    build_example(env)
+  ensure
+    File.delete(file) if file && File.exist?(file)
+  end
+
   def schema_types(html)
     html.scan(%r{<script type="application/ld\+json">(.*?)</script>}m).map { JSON.parse(_1.first)["@type"] }
   end

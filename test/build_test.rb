@@ -64,6 +64,22 @@ class BuildTest < Minitest::Test
     refute_includes page, "This one must not win."
   end
 
+  # The engine ships a default sitemap.xml, robots.txt and llms.txt. A site
+  # that wrote its own keeps it: these files are where a business says
+  # something in its own words, and the engine's copy silently replacing one
+  # is how a hand-written llms.txt was lost the first time a site moved onto
+  # the engine. The example keeps the engine's llms.txt (tested below) and
+  # overrides robots.txt, so both halves are covered.
+  def test_a_site_that_writes_its_own_robots_txt_keeps_it
+    dir, log, ok = build_example_with("robots.txt.erb",
+      "---\npermalink: /robots.txt\n---\nThe site's own robots.txt.\n")
+    assert ok, log
+    assert_includes read(dir, "robots.txt"), "The site's own robots.txt."
+    refute_includes read(dir, "robots.txt"), "Disallow:"
+    # And the engine's other defaults are untouched by that.
+    assert_includes read(dir, "llms.txt"), "# Example Pizza"
+  end
+
   def test_pages_are_in_the_sitemap
     assert_includes read(preview[0], "sitemap.xml"), "/about/"
   end
