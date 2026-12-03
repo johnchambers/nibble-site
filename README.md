@@ -91,7 +91,9 @@ has `location_slug` in its data; find it with
 `locations.find { |l| l.slug == resource.data.location_slug }`.
 
 **A `page` layout** (`src/_layouts/page.erb`), for the pages the merchant
-writes in Nibble. Each has `page_slug` in its data; find it with
+writes in Nibble. If the site already uses `page` for its own simple pages
+(terms, privacy), name this one something else and say so:
+`init :nibble_site, page_layout: "nibble_page"`. Each has `page_slug` in its data; find it with
 `site.data.nibble.pages.find { |p| p["slug"] == resource.data.page_slug }`.
 Its `paragraphs` are already split on blank lines. A page whose address the
 site already publishes is left out, so a hand-built `/contact/` is never

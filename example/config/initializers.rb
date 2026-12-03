@@ -4,5 +4,5 @@ Bridgetown.configure do |config|
   timezone "Europe/Dublin"
   permalink "pretty"
 
-  init :nibble_site, location_title: "Pizza at %{name}"
+  init :nibble_site, location_title: "Pizza at %{name}", page_layout: "nibble_page"
 end

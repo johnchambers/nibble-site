@@ -47,6 +47,15 @@ class BuildTest < Minitest::Test
     assert_includes page, "We bring the oven to you, anywhere you like."
   end
 
+  # "page" is a common name for a site's own simple pages, so the engine
+  # must not insist on it. The example site keeps its own `page` layout for
+  # terms, and points the engine at `nibble_page`.
+  def test_the_page_layout_can_be_named_by_the_site
+    assert_includes read(preview[0], "about/index.html"), "<h1>About us</h1>"
+    terms = read(preview[0], "terms/index.html")
+    assert_includes terms, "The site's own terms page, on its own page layout."
+  end
+
   def test_a_page_the_site_writes_itself_wins
     # Two resources at one address is a broken build, and the designer's
     # version is the one that was meant.
