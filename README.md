@@ -13,8 +13,9 @@ and each site picks it up by bumping one line.
 
 | The engine | Each site |
 |---|---|
-| Reading locations and menus from the Nibble API at build time | `src/_data/nibble/business.yml`, `packages.yml`, `appearances.yml`, and local stand-ins for locations and menus |
+| Reading locations, menus and pages from the Nibble API at build time | `src/_data/nibble/business.yml`, `packages.yml`, `appearances.yml`, and local stand-ins for locations, menus and pages |
 | A page for each location (`/locations/<slug>/`) | The `location` layout those pages use, and every other layout and partial |
+| A page for each one the merchant wrote in Nibble (`/<slug>/`) | The `page` layout those use |
 | Leaving out sample data on the live site, and locations with no address and no hours | Its pages, words and photos |
 | The helpers the templates use (below) | Colours, fonts, logo, icons, styles (Tailwind) |
 | The `<head>` tags for search and sharing, and structured data for every page | Its JavaScript (Stimulus controllers) |
@@ -88,6 +89,13 @@ fonts, styles and scripts around it.
 **A `location` layout** (`src/_layouts/location.erb`). Each location page
 has `location_slug` in its data; find it with
 `locations.find { |l| l.slug == resource.data.location_slug }`.
+
+**A `page` layout** (`src/_layouts/page.erb`), for the pages the merchant
+writes in Nibble. Each has `page_slug` in its data; find it with
+`site.data.nibble.pages.find { |p| p["slug"] == resource.data.page_slug }`.
+Its `paragraphs` are already split on blank lines. A page whose address the
+site already publishes is left out, so a hand-built `/contact/` is never
+replaced by one written in Nibble.
 
 **Don't** add `sitemap.xml`, `robots.txt` or `llms.txt` to the site: the
 engine makes them.

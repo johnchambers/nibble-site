@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.2.0 (3 December 2026)
+
+**Pages the merchant writes in Nibble.** A business can now write its own
+About, catering or anything else in Nibble (Settings > Your website >
+Pages) and the site builds a page for each at `/<slug>/`.
+
+**A site has to act on this:** add a `page` layout
+(`src/_layouts/page.erb`), as it has a `location` one. Each page resource
+carries `page_slug`; find the page with
+`site.data.nibble.pages.find { |p| p["slug"] == resource.data.page_slug }`.
+A site with no `page` layout and no pages written in Nibble is unaffected.
+
+- Pages read from `GET /api/v1/businesses/:slug/pages` at build time, into
+  `site.data.nibble.pages`, beside locations and menus. A Nibble that does
+  not serve them yet answers 404, which is taken as "no pages" rather than
+  a broken build; every other failure still stops the build.
+- The body arrives already split into `paragraphs` on blank lines, so a
+  site does not have to decide what a paragraph is.
+- Title and description are the merchant's own: what they wrote for Google
+  if they wrote anything, otherwise the page's heading and summary.
+- **A page whose address the site already publishes is left out**, with a
+  warning in the build log. The site's own page wins: it was written on
+  purpose, and without this a merchant creating a page called "Contact"
+  silently replaced the designer's `/contact/`.
+- `src/_data/nibble/pages.yml` stands in for the API on a local build, as
+  `locations.yml` and `menus.yml` do.
+
 ## 0.1.0 (18 November 2026)
 
 The first release, extracted from Nibble's first vendor website:

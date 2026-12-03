@@ -28,6 +28,37 @@ class BuildTest < Minitest::Test
     assert_equal %w[FoodEstablishment BreadcrumbList FoodEstablishment], schema_types(page)
   end
 
+  # Pages the merchant writes in Nibble, at /<slug>/
+  # (nibble/plans/features/vendor-websites.md, "Self-service", step 2).
+  def test_pages_written_in_nibble
+    dir = preview[0]
+    assert File.exist?(File.join(dir, "about/index.html")), "a page written in Nibble should be built"
+    page = read(dir, "about/index.html")
+    assert_includes page, "<h1>About us</h1>"
+    # The body arrives already split, so the site does not guess what a
+    # paragraph is.
+    assert_includes page, "<p>We started in a field.</p>"
+    assert_includes page, "<p>We are still mostly in a field.</p>"
+  end
+
+  def test_a_pages_title_for_google_is_the_merchants_own
+    page = read(preview[0], "catering/index.html")
+    assert_includes page, "<title>Catering for events | Example Pizza</title>"
+    assert_includes page, "We bring the oven to you, anywhere you like."
+  end
+
+  def test_a_page_the_site_writes_itself_wins
+    # Two resources at one address is a broken build, and the designer's
+    # version is the one that was meant.
+    page = read(preview[0], "contact/index.html")
+    assert_includes page, "Contact the site's own way"
+    refute_includes page, "This one must not win."
+  end
+
+  def test_pages_are_in_the_sitemap
+    assert_includes read(preview[0], "sitemap.xml"), "/about/"
+  end
+
   def test_locations_with_nowhere_to_find_them_are_left_off
     refute File.exist?(File.join(preview[0], "locations/events-truck/index.html"))
     refute_includes read(preview[0], "index.html"), "Events Truck"

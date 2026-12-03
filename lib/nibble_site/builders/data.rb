@@ -1,8 +1,8 @@
 module NibbleSite
   module Builders
-    # Reads the business's locations and menus from the Nibble API when the
-    # site is built, in place of src/_data/nibble/locations.yml and
-    # menus.yml.
+    # Reads the business's locations, menus and pages from the Nibble API
+    # when the site is built, in place of src/_data/nibble/locations.yml,
+    # menus.yml and pages.yml.
     #
     #   NIBBLE_API_URL=https://nibble.ie        where Nibble is
     #   NIBBLE_BUSINESS=<slug>                  the business's slug in Nibble
@@ -23,9 +23,14 @@ module NibbleSite
           api = "#{base}/api/v1/businesses/#{NibbleSite::Builders::Data.slug(site)}"
           locations = fetch("#{api}/locations")["locations"]
           menus = fetch("#{api}/menus")["menus"]
+          # Pages came later than locations and menus. A Nibble that does not
+          # serve them yet answers 404, which means "no pages", not "the
+          # build is broken"; anything else still stops the build.
+          pages = fetch("#{api}/pages", allow_missing: true)&.fetch("pages", []) || []
           site.data.nibble[:locations] = locations
           site.data.nibble[:menus] = menus
-          Bridgetown.logger.info "Nibble:", "#{locations.size} locations and #{menus.size} menus from #{api}"
+          site.data.nibble[:pages] = pages
+          Bridgetown.logger.info "Nibble:", "#{locations.size} locations, #{menus.size} menus and #{pages.size} pages from #{api}"
         end
       end
 
@@ -37,10 +42,17 @@ module NibbleSite
 
       private
 
-      def fetch(url)
+      # @param allow_missing [Boolean] treat a 404 as nothing there, rather
+      #   than as a broken build. Only for parts of the API added after a
+      #   site went live.
+      def fetch(url, allow_missing: false)
         uri = URI(url)
         response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https", open_timeout: 10, read_timeout: 20) do |http|
           http.get(uri.request_uri, "Accept" => "application/json")
+        end
+        if allow_missing && response.is_a?(Net::HTTPNotFound)
+          Bridgetown.logger.info "Nibble:", "#{url} is not there; carrying on without it"
+          return nil
         end
         raise "Nibble API #{url} answered #{response.code}" unless response.is_a?(Net::HTTPSuccess)
 
