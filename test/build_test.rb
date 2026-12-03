@@ -34,11 +34,23 @@ class BuildTest < Minitest::Test
     dir = preview[0]
     assert File.exist?(File.join(dir, "about/index.html")), "a page written in Nibble should be built"
     page = read(dir, "about/index.html")
-    assert_includes page, "<h1>About us</h1>"
-    # The body arrives already split, so the site does not guess what a
-    # paragraph is.
+    # The heading on the page is the merchant's own, not what Google is told.
+    assert_includes page, "<h1>Small, personal, built around people</h1>"
+    assert_includes page, %(<title>About us | Example Pizza</title>)
+    assert_includes page, %(<p class="eyebrow">Who we are</p>)
+    # Each kind of part, rendered as the site chooses.
     assert_includes page, "<p>We started in a field.</p>"
-    assert_includes page, "<p>We are still mostly in a field.</p>"
+    assert_includes page, "<li>Dough proved for two days</li>"
+    assert_includes page, "<summary>Do you travel?</summary>"
+    assert_includes page, %(<a href="/contact/">Make an enquiry</a>)
+  end
+
+  # Nibble may grow a kind of part before every site is updated for it, so a
+  # kind a site does not render has to be skipped rather than break the page.
+  def test_a_kind_of_part_the_site_does_not_know_is_skipped
+    page = read(preview[0], "about/index.html")
+    assert_includes page, "<h1>Small, personal, built around people</h1>"
+    refute_includes page, "one.jpg"
   end
 
   def test_a_pages_title_for_google_is_the_merchants_own
@@ -51,7 +63,7 @@ class BuildTest < Minitest::Test
   # must not insist on it. The example site keeps its own `page` layout for
   # terms, and points the engine at `nibble_page`.
   def test_the_page_layout_can_be_named_by_the_site
-    assert_includes read(preview[0], "about/index.html"), "<h1>About us</h1>"
+    assert_includes read(preview[0], "about/index.html"), "<h1>Small, personal, built around people</h1>"
     terms = read(preview[0], "terms/index.html")
     assert_includes terms, "The site's own terms page, on its own page layout."
   end

@@ -1,31 +1,66 @@
-# Stand-in for what the Nibble API serves at
-# GET /api/v1/businesses/:slug/pages, for a build with no NIBBLE_API_URL.
-# The live site reads the real thing.
+# Stand-in for GET /api/v1/businesses/:slug/pages, for a build with no
+# NIBBLE_API_URL. The live site reads the real thing.
+#
+# A page is a shell and an ordered list of typed parts. The site renders the
+# kinds it knows and skips the rest.
 - slug: about
   title: About us
-  summary: Who we are and how we started.
-  body: "We started in a field.\n\nWe are still mostly in a field."
-  paragraphs:
-    - We started in a field.
-    - We are still mostly in a field.
-  meta_title: About us
-  meta_description: Who we are and how we started.
+  eyebrow: Who we are
+  heading: Small, personal, built around people
+  summary: How a field became a pizzeria.
+  page_type: simple
   hero_url:
+  meta_title: About us
+  meta_description: How a field became a pizzeria.
+  sections:
+    - type: prose
+      heading: Our story
+      body: "We started in a field.\n\nWe are still mostly in a field."
+      paragraphs:
+        - We started in a field.
+        - We are still mostly in a field.
+    - type: points
+      heading: What you get
+      items:
+        - Dough proved for two days
+        - Served in ninety seconds
+    - type: faqs
+      heading: Questions
+      items:
+        - question: Do you travel?
+          answer: Anywhere in Leinster.
+    - type: cta
+      heading: Hungry?
+      label: Make an enquiry
+      url: /contact/
+    # A kind this site does not render. It must be skipped, not break the
+    # page: Nibble may grow a kind before every site is updated for it.
+    - type: gallery
+      items:
+        - /images/site/one.jpg
 - slug: catering
   title: Catering
+  heading: Catering for events
   summary: We bring the oven to you.
-  body: "We bring the oven to you."
-  paragraphs:
-    - We bring the oven to you.
+  page_type: catering
+  hero_url:
   meta_title: Catering for events
   meta_description: We bring the oven to you, anywhere you like.
-  hero_url:
+  sections:
+    - type: prose
+      body: "We bring the oven to you."
+      paragraphs:
+        - We bring the oven to you.
 - slug: contact
   title: Contact us
+  heading: Contact us
   summary: This one must not win.
-  body: "The site has its own contact page, so this one is left out."
-  paragraphs:
-    - The site has its own contact page, so this one is left out.
+  page_type: simple
+  hero_url:
   meta_title: Contact us
   meta_description: This one must not win.
-  hero_url:
+  sections:
+    - type: prose
+      body: "The site has its own contact page, so this one is left out."
+      paragraphs:
+        - The site has its own contact page, so this one is left out.

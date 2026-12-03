@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.3.0 (3 December 2026)
+
+**A page is a shell and an ordered list of typed parts**, not one body.
+
+**A site has to act on this:** a `page` layout that rendered `paragraphs`
+now gets `sections`. See the table in README.md, and `example/`'s layout,
+which renders all four kinds.
+
+- Each page carries `eyebrow`, `heading` (the heading on the page, which a
+  merchant usually writes differently from what Google is told),
+  `summary`, `hero_url` and `page_type` (`simple`, `catering`, `event`).
+- `sections` is the parts in order: `prose` (with `paragraphs` already
+  split), `points`, `faqs` and `cta`.
+- **Render the kinds you know and skip the rest.** Nibble may grow a kind
+  before every site is updated for it, and a page must not break when it
+  does; `example/` carries an unrendered kind to keep that honest.
+
 ## 0.2.3 (3 December 2026)
 
 - **A default `/404.html`**, in the site's own layout, so a site on the
