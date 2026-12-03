@@ -33,6 +33,10 @@ module NibbleSite
         # The business's ordering page: business.yml `order_url`, or its
         # Nibble storefront.
         helper(:order_online_url) { business_order_url }
+        # Where the site's enquiry form posts. A browser sends this, so it
+        # has to be the full address baked in at build time, not the one the
+        # build itself used to read the API.
+        helper(:enquiry_post_url) { enquiry_url }
         helper(:location_place) { |location| Places.place_of(location) }
         helper(:location_address_lines) { |location| Places.address_lines(location) }
         helper(:location_maps_url) { |location| Places.maps_url(location) }
@@ -105,15 +109,28 @@ module NibbleSite
         location.order_url || "#{business_order_url}/at/#{location.slug}"
       end
 
+      # Where an enquiry from this site's form goes: the business's own
+      # enquiries endpoint in Nibble. Takes name, email, phone, kind,
+      # package, event_on, guests, place, message, and the two fields that
+      # tell a person from a bot (website, form_seconds).
+      def enquiry_url
+        "#{nibble_base}/api/v1/businesses/#{Data.slug(site)}/enquiries"
+      end
+
+      # Where Nibble is. NIBBLE_API_URL on a preview or staging; the live
+      # one otherwise.
+      def nibble_base
+        base = ENV.fetch("NIBBLE_API_URL", "").strip.delete_suffix("/")
+        base.empty? ? "https://nibble.ie" : base
+      end
+
       # business.yml `order_url` (for ordering on the business's own domain,
       # once that's built), or the Nibble storefront: nibble.ie/<slug>.
       def business_order_url
         own = site.data.nibble.business.order_url
         return own.to_s.strip.delete_suffix("/") unless Places.blank?(own)
 
-        nibble = ENV.fetch("NIBBLE_API_URL", "").strip.delete_suffix("/")
-        nibble = "https://nibble.ie" if nibble.empty?
-        "#{nibble}/#{Data.slug(site)}"
+        "#{nibble_base}/#{Data.slug(site)}"
       end
     end
   end
