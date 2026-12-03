@@ -99,8 +99,10 @@ Its `paragraphs` are already split on blank lines. A page whose address the
 site already publishes is left out, so a hand-built `/contact/` is never
 replaced by one written in Nibble.
 
-**Don't** add `sitemap.xml`, `robots.txt` or `llms.txt` to the site: the
-engine makes them.
+The engine makes `sitemap.xml`, `robots.txt` and `llms.txt`. A site that
+wants its own writes one at the same address and the engine's is left out —
+worth doing for `llms.txt` on a site whose words are better than a generated
+summary.
 
 `example/` is a complete, plain site on the engine: copy what you need.
 

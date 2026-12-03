@@ -27,5 +27,6 @@ Bridgetown.initializer :nibble_site do |config, **options|
   config.builder NibbleSite::Builders::WebsiteLocations
   config.builder NibbleSite::Builders::LocationPages
   config.builder NibbleSite::Builders::ContentPages
+  config.builder NibbleSite::Builders::SiteContentWins
   config.builder NibbleSite::Builders::Helpers
 end

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.2 (3 December 2026)
+
+- **A site's own `sitemap.xml`, `robots.txt` or `llms.txt` wins.** The
+  engine ships defaults as content, and Bridgetown published both the
+  engine's and the site's at the same address, with the engine's winning.
+  Moving Bosca Capaill onto the engine silently replaced a hand-written
+  `llms.txt` — curated page order, the business's own wording — with the
+  generated default. The engine's copy is now left out wherever the site
+  has one, with a line in the build log. Told apart by Bridgetown's
+  `PluginOrigin` against `RepoOrigin`: both report the same relative path,
+  so nothing else distinguishes them.
+
 ## 0.2.1 (3 December 2026)
 
 - **`page_layout`**, so a site can say which layout the pages written in
