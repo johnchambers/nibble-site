@@ -177,4 +177,34 @@ class BuildTest < Minitest::Test
   ensure
     api&.stop
   end
+
+  # The enquiry form on a site posts straight to Nibble from the browser, so
+  # the address has to be in the built HTML. Getting it wrong is silent: the
+  # form looks fine and the enquiry goes nowhere, which is exactly what the
+  # stub it replaces did.
+  def test_enquiry_post_url
+    dir, log, ok = build_example_with("enquiry-url.erb",
+      "---\npermalink: /enquiry-url/\n---\n<p><%= enquiry_post_url %></p>")
+
+    assert ok, log
+    assert_includes read(dir, "enquiry-url/index.html"),
+      "https://nibble.ie/api/v1/businesses/example-pizza/enquiries"
+  end
+
+  def test_enquiry_post_url_follows_nibble_api_url
+    # A preview reads a stand-in Nibble, and its form must post to the same
+    # one: a preview that sent a real enquiry to the live Nibble would put a
+    # made-up wedding in a merchant's inbox.
+    api = FakeNibble.new("/api/v1/businesses/real-pizza/locations" => JSON.generate(locations: []),
+      "/api/v1/businesses/real-pizza/menus" => JSON.generate(currency: "EUR", menus: []))
+    dir, log, ok = build_example_with("enquiry-url-preview.erb",
+      "---\npermalink: /enquiry-url-preview/\n---\n<p><%= enquiry_post_url %></p>",
+      "NIBBLE_API_URL" => api.url, "NIBBLE_BUSINESS" => "real-pizza")
+
+    assert ok, log
+    assert_includes read(dir, "enquiry-url-preview/index.html"),
+      "#{api.url}/api/v1/businesses/real-pizza/enquiries"
+  ensure
+    api&.stop
+  end
 end

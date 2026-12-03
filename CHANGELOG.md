@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.4.0 (3 December 2026)
+
+**`enquiry_post_url`**: where a site's enquiry form posts, so an enquiry
+reaches the merchant's Nibble dashboard instead of nowhere.
+
+A site's form posts it from the browser, so the address has to be in the
+built HTML — it is not the one the build itself used to read the API, though
+it follows `NIBBLE_API_URL` so a preview posts to the Nibble it was built
+against rather than to the live one.
+
+```erb
+<form data-controller="enquiry" data-enquiry-url-value="<%= enquiry_post_url %>">
+```
+
+Nibble takes `name`, `email`, `phone`, `kind`, `package`, `event_on`,
+`guests`, `place`, `message`, and two fields that tell a person from a bot:
+`website` (a field a person never sees) and `form_seconds` (how long the
+page was open). Send both — without them every enquiry is filed as a
+suspected bot and the merchant is not emailed. One of `email` or `phone` is
+required; the answer is `{"ok": true}` with 201, or 422 with `errors`.
+
 ## 0.3.0 (3 December 2026)
 
 **A page is a shell and an ordered list of typed parts**, not one body.
