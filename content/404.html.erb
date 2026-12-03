@@ -1,0 +1,22 @@
+---
+layout: default
+title: Page not found
+sitemap: false
+noindex: true
+permalink: /404.html
+---
+<%# The page a visitor meets at an address that is not there. Plain on
+    purpose: it uses the site's own `default` layout, so it arrives in the
+    site's type and colours with its header and footer, and a site that
+    wants more writes its own src/404.html and this one is left out
+    (NibbleSite::Builders::SiteContentWins).
+
+    For this to be served at all, the web server in front has to be told to
+    use it. Hatchbox's Caddy serves output/ itself and answers a miss with
+    its own bare "404 Not Found" without ever reaching Puma -- see
+    "A 404 that looks like the site" in README.md. %>
+<section style="max-width: 36rem; margin: 0 auto; padding: 5rem 1.5rem; text-align: center">
+  <h1>Page not found</h1>
+  <p>That page doesn't exist. It may have moved, or the link may be out of date.</p>
+  <p><a href="/">Back to home</a></p>
+</section>
