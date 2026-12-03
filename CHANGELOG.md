@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.1 (3 December 2026)
+
+- **`page_layout`**, so a site can say which layout the pages written in
+  Nibble use. "page" is a common name for a site's own simple pages --
+  terms, privacy, cookies -- and such a layout renders the file's own
+  content, so a Nibble page sent through it comes out blank. A site that
+  already has a `page` layout sets `page_layout: "nibble_page"` rather
+  than giving the name up. The default is still `page`, so 0.2.0 sites are
+  unaffected. Found moving Bosca Capaill onto the engine.
+
 ## 0.2.0 (3 December 2026)
 
 **Pages the merchant writes in Nibble.** A business can now write its own

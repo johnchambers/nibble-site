@@ -5,6 +5,12 @@ module NibbleSite
     # `page_slug`). Published in Nibble, on the site at the next build;
     # unpublished, gone.
     #
+    # "page" is a common name for a site's own simple pages -- terms, privacy,
+    # cookies -- and a site that already uses it would render these through a
+    # layout that yields the file's own (empty) content, giving a blank page.
+    # Such a site sets `page_layout:` to something else rather than giving the
+    # name up.
+    #
     # Its title and description are the merchant's own: what they typed for
     # Google if they typed anything, and otherwise the page's heading and
     # summary. Nothing here is per-business, so there is no option.
@@ -27,7 +33,7 @@ module NibbleSite
             end
 
             add_resource :pages, "nibble-pages/#{slug}.erb" do
-              layout "page"
+              layout NibbleSite.options.page_layout
               permalink path
               page_slug slug
               title page["meta_title"].to_s
