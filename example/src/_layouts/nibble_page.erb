@@ -2,19 +2,53 @@
 layout: default
 ---
 <%# A page the merchant wrote in Nibble. The engine makes the resource and
-    passes `page_slug`; this is the example site's own rendering of it, and
-    each real site writes its own.
+    passes `page_slug`; this is the example site's rendering of it, and each
+    real site writes its own in its own type and colours.
 
-    The front matter has to be the very first thing in the file: an ERB
-    comment above it stops Bridgetown seeing it, and the --- lines come out
-    as text on the page. %>
-<% written = site.data.nibble.pages.find { |p| p["slug"] == resource.data.page_slug } %>
-<% if written %>
-  <article>
-    <h1><%= written["title"] %></h1>
-    <% if written["summary"] %><p class="summary"><%= written["summary"] %></p><% end %>
-    <% Array(written["paragraphs"]).each do |paragraph| %>
-      <p><%= paragraph %></p>
+    Render the kinds you know and skip the rest, so a kind added to Nibble
+    later never breaks a site that has not been updated for it.
+
+    Front matter has to be the very first thing in the file: an ERB comment
+    above it stops Bridgetown seeing it and the --- lines render as text. %>
+<% page = site.data.nibble.pages&.find { |p| p["slug"] == resource.data.page_slug } %>
+<% if page %>
+  <article class="nibble-page nibble-page--<%= page["page_type"] %>">
+    <header>
+      <% if page["eyebrow"] %><p class="eyebrow"><%= page["eyebrow"] %></p><% end %>
+      <h1><%= page["heading"] %></h1>
+      <% if page["summary"] %><p class="summary"><%= page["summary"] %></p><% end %>
+      <% if page["hero_url"] %><img src="<%= page["hero_url"] %>" alt=""><% end %>
+    </header>
+
+    <% Array(page["sections"]).each do |section| %>
+      <% case section["type"] %>
+      <% when "prose" %>
+        <section class="prose">
+          <% if section["heading"] %><h2><%= section["heading"] %></h2><% end %>
+          <% Array(section["paragraphs"]).each do |paragraph| %><p><%= paragraph %></p><% end %>
+        </section>
+      <% when "points" %>
+        <section class="points">
+          <% if section["heading"] %><h2><%= section["heading"] %></h2><% end %>
+          <ul><% Array(section["items"]).each do |item| %><li><%= item %></li><% end %></ul>
+        </section>
+      <% when "faqs" %>
+        <section class="faqs">
+          <h2><%= section["heading"] || "Questions" %></h2>
+          <% Array(section["items"]).each do |qa| %>
+            <details>
+              <summary><%= qa["question"] %></summary>
+              <p><%= qa["answer"] %></p>
+            </details>
+          <% end %>
+        </section>
+      <% when "cta" %>
+        <section class="cta">
+          <% if section["heading"] %><h2><%= section["heading"] %></h2><% end %>
+          <% if section["body"] %><p><%= section["body"] %></p><% end %>
+          <% if section["url"] %><a href="<%= section["url"] %>"><%= section["label"] || "Get in touch" %></a><% end %>
+        </section>
+      <% end %>
     <% end %>
   </article>
 <% end %>

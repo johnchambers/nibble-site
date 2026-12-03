@@ -95,9 +95,30 @@ writes in Nibble. If the site already uses `page` for its own simple pages
 (terms, privacy), name this one something else and say so:
 `init :nibble_site, page_layout: "nibble_page"`. Each has `page_slug` in its data; find it with
 `site.data.nibble.pages.find { |p| p["slug"] == resource.data.page_slug }`.
-Its `paragraphs` are already split on blank lines. A page whose address the
-site already publishes is left out, so a hand-built `/contact/` is never
-replaced by one written in Nibble.
+A page whose address the site already publishes is left out, so a
+hand-built `/contact/` is never replaced by one written in Nibble.
+
+A page is a shell and an ordered list of typed parts, so the site decides
+how each kind looks and the merchant never writes markup:
+
+| Key | What |
+|---|---|
+| `eyebrow`, `heading` | the small label and the big heading on the page |
+| `summary` | one line under the heading |
+| `hero_url` | a picture for the top, when they set one |
+| `page_type` | `simple`, `catering` or `event`, to lay one out differently |
+| `sections` | the parts, in order |
+
+| Section `type` | Carries |
+|---|---|
+| `prose` | `heading`, `body`, `paragraphs` (already split on blank lines) |
+| `points` | `heading`, `items` (strings) |
+| `faqs` | `heading`, `items` (`question`, `answer`) |
+| `cta` | `heading`, `body`, `label`, `url` |
+
+**Render the kinds you know and skip the rest**, so a kind added later never
+breaks a site that has not been updated for it. `example/` does exactly
+that; copy it and restyle.
 
 The engine makes `sitemap.xml`, `robots.txt` and `llms.txt`. A site that
 wants its own writes one at the same address and the engine's is left out —
