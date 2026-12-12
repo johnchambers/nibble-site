@@ -170,6 +170,65 @@ class BuildTest < Minitest::Test
     api&.stop
   end
 
+  # Until this, each site kept its own copy of the name, the tagline, the
+  # phone and the social links in business.yml — read off the merchant's
+  # old site once and never updated. One of them showed a phone number
+  # nobody had checked in two months.
+  def test_reads_the_business_itself_from_nibble
+    business = {name: "Real Pizza", tagline: "From Nibble, not the file",
+                contact: {phone: "0858792040", email: "hello@realpizza.ie"},
+                social: {instagram: "https://www.instagram.com/realpizza/"}}
+    api = FakeNibble.new(
+      "/api/v1/businesses/real-pizza" => JSON.generate(business: business),
+      "/api/v1/businesses/real-pizza/locations" => JSON.generate(locations: []),
+      "/api/v1/businesses/real-pizza/menus" => JSON.generate(currency: "EUR", menus: [])
+    )
+    dir, log, ok = build_example("NIBBLE_API_URL" => api.url, "NIBBLE_BUSINESS" => "real-pizza")
+    assert ok, log
+
+    llms = read(dir, "llms.txt")
+    assert_includes llms, "0858792040"
+    assert_includes llms, "hello@realpizza.ie"
+    assert_includes llms, "https://www.instagram.com/realpizza/"
+    refute_includes llms, "+353 1 555 0100", "the file's own number should have been replaced"
+  ensure
+    api&.stop
+  end
+
+  # A Nibble that does not serve the business endpoint yet is not a broken
+  # build: the site carries on with what business.yml says, exactly as it
+  # did before this existed.
+  def test_an_older_nibble_leaves_the_file_alone
+    api = FakeNibble.new("/api/v1/businesses/real-pizza/locations" => JSON.generate(locations: []),
+      "/api/v1/businesses/real-pizza/menus" => JSON.generate(currency: "EUR", menus: []))
+    dir, log, ok = build_example("NIBBLE_API_URL" => api.url, "NIBBLE_BUSINESS" => "real-pizza")
+    assert ok, log
+
+    assert_includes read(dir, "llms.txt"), "+353 1 555 0100"
+  ensure
+    api&.stop
+  end
+
+  # Nibble does not hold everything a site puts in business.yml. What it
+  # has nothing to say about is left as it was rather than blanked.
+  def test_what_nibble_does_not_know_is_kept
+    business = {name: "Real Pizza", contact: {phone: "0858792040"}}
+    api = FakeNibble.new(
+      "/api/v1/businesses/real-pizza" => JSON.generate(business: business),
+      "/api/v1/businesses/real-pizza/locations" => JSON.generate(locations: []),
+      "/api/v1/businesses/real-pizza/menus" => JSON.generate(currency: "EUR", menus: [])
+    )
+    dir, log, ok = build_example("NIBBLE_API_URL" => api.url, "NIBBLE_BUSINESS" => "real-pizza")
+    assert ok, log
+
+    llms = read(dir, "llms.txt")
+    assert_includes llms, "0858792040"
+    assert_includes llms, "https://www.instagram.com/examplepizza/",
+      "the link business.yml set should survive a business Nibble sent no social for"
+  ensure
+    api&.stop
+  end
+
   def test_a_failed_nibble_call_stops_the_build
     api = FakeNibble.new({})
     _dir, _log, ok = build_example("NIBBLE_API_URL" => api.url, "NIBBLE_BUSINESS" => "missing")

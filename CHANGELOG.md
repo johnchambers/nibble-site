@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.5.0 (12 December 2026)
+
+**The business itself comes from Nibble.** `GET /api/v1/businesses/:slug`
+now answers with the name, the registered name, the tagline, what it
+trades as, the areas it covers, the social links, where to read its
+Google reviews, and the one number customers ring. The build reads it and
+lays it over `business.yml`, key by key.
+
+Until now every site kept its own copy of those. They were read off the
+merchant's old site when the site was built and never updated again, and
+nothing in Nibble knew they existed: one site spent two months showing a
+phone number that had changed.
+
+**Nothing to do.** A site needs no change: the same keys, filled in from
+Nibble instead of from the file.
+
+- **What Nibble has nothing to say about is left alone**, not blanked —
+  `order_url`, and the Google review count and rating the site fetches
+  live.
+- **An older Nibble is not a broken build.** No business endpoint means
+  the file is used, exactly as before.
+- **`business.yml` is still the place for a preview**, and for a local
+  build with no `NIBBLE_API_URL`. Worth keeping roughly right, but it is
+  no longer what a live site shows.
+
+The merchant types all of it on **Settings → Business details**, under
+"On your website".
+
 ## 0.4.0 (3 December 2026)
 
 **`enquiry_post_url`**: where a site's enquiry form posts, so an enquiry

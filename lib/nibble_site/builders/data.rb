@@ -27,9 +27,16 @@ module NibbleSite
           # serve them yet answers 404, which means "no pages", not "the
           # build is broken"; anything else still stops the build.
           pages = fetch("#{api}/pages", allow_missing: true)&.fetch("pages", []) || []
+          # The business itself came later still. Until it existed each site
+          # kept its own copy of the name, the tagline, the phone and the
+          # social links in business.yml, read off the merchant's old site
+          # once: boscacapaill.com showed a phone number nobody had checked
+          # in two months, and nothing in Nibble knew it was there.
+          business = fetch(api, allow_missing: true)&.fetch("business", nil)
           site.data.nibble[:locations] = locations
           site.data.nibble[:menus] = menus
           site.data.nibble[:pages] = pages
+          merge_business(site, business) if business
           Bridgetown.logger.info "Nibble:", "#{locations.size} locations, #{menus.size} menus and #{pages.size} pages from #{api}"
         end
       end
@@ -41,6 +48,24 @@ module NibbleSite
       end
 
       private
+
+      # Nibble's answer over business.yml, key by key.
+      #
+      # Only where Nibble has something to say: a site keeps anything
+      # Nibble does not hold (`order_url`, the Google review figures it
+      # fetches live) rather than having it blanked. Nested a level deep,
+      # because `contact` and `social` are, and replacing the whole hash
+      # would drop a key Nibble has not learnt yet.
+      def merge_business(site, business)
+        current = site.data.nibble.business
+        business.each do |key, value|
+          if value.is_a?(Hash) && current[key].respond_to?(:each_pair)
+            value.each { |inner, v| current[key][inner] = v unless v.nil? }
+          elsif !value.nil?
+            current[key] = value
+          end
+        end
+      end
 
       # @param allow_missing [Boolean] treat a 404 as nothing there, rather
       #   than as a broken build. Only for parts of the API added after a
