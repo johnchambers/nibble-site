@@ -229,6 +229,28 @@ class BuildTest < Minitest::Test
     api&.stop
   end
 
+  # A merchant who has not filled something in yet leaves Nibble sending
+  # `[]` or `{}`, which means "I do not know", not "there are none".
+  # Reading it as the latter wiped the areas off a site that had them.
+  def test_nothing_from_nibble_does_not_wipe_the_file
+    business = {name: "Real Pizza", legal_name: nil, areas_served: [], social: {},
+                contact: {phone: "0858792040", email: nil}}
+    api = FakeNibble.new(
+      "/api/v1/businesses/real-pizza" => JSON.generate(business: business),
+      "/api/v1/businesses/real-pizza/locations" => JSON.generate(locations: []),
+      "/api/v1/businesses/real-pizza/menus" => JSON.generate(currency: "EUR", menus: [])
+    )
+    dir, log, ok = build_example("NIBBLE_API_URL" => api.url, "NIBBLE_BUSINESS" => "real-pizza")
+    assert ok, log
+
+    llms = read(dir, "llms.txt")
+    assert_includes llms, "0858792040", "what Nibble does know still wins"
+    assert_includes llms, "Wicklow", "the areas the file set should survive"
+    assert_includes llms, "https://www.instagram.com/examplepizza/"
+  ensure
+    api&.stop
+  end
+
   def test_a_failed_nibble_call_stops_the_build
     api = FakeNibble.new({})
     _dir, _log, ok = build_example("NIBBLE_API_URL" => api.url, "NIBBLE_BUSINESS" => "missing")

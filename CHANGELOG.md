@@ -16,9 +16,11 @@ phone number that had changed.
 **Nothing to do.** A site needs no change: the same keys, filled in from
 Nibble instead of from the file.
 
-- **What Nibble has nothing to say about is left alone**, not blanked —
-  `order_url`, and the Google review count and rating the site fetches
-  live.
+- **What Nibble has nothing to say about is left alone**, not blanked.
+  **Empty is nothing to say**: a merchant who has not typed their areas
+  yet leaves Nibble sending `[]`, which means "I do not know", not "there
+  are none". A site keeps its own `order_url`, the Google review figures
+  it fetches live, and anything the merchant has yet to fill in.
 - **An older Nibble is not a broken build.** No business endpoint means
   the file is used, exactly as before.
 - **`business.yml` is still the place for a preview**, and for a local

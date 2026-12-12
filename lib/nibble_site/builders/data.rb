@@ -51,20 +51,33 @@ module NibbleSite
 
       # Nibble's answer over business.yml, key by key.
       #
-      # Only where Nibble has something to say: a site keeps anything
-      # Nibble does not hold (`order_url`, the Google review figures it
-      # fetches live) rather than having it blanked. Nested a level deep,
-      # because `contact` and `social` are, and replacing the whole hash
-      # would drop a key Nibble has not learnt yet.
+      # **Only where Nibble has something to say**, and empty is not
+      # something to say. A merchant who has not typed their areas yet
+      # leaves Nibble sending `[]`, which means "I do not know", not
+      # "there are none" — and taking it as the latter wiped "Wicklow,
+      # Wexford and South Dublin" off a site that had them.
+      #
+      # So a site keeps anything Nibble has not been told: its own
+      # `order_url`, the Google review figures it fetches live, and
+      # anything a merchant has yet to fill in.
+      #
+      # Nested a level deep, because `contact` and `social` are, and
+      # replacing the whole hash would drop a key Nibble has not learnt.
       def merge_business(site, business)
         current = site.data.nibble.business
         business.each do |key, value|
           if value.is_a?(Hash) && current[key].respond_to?(:each_pair)
-            value.each { |inner, v| current[key][inner] = v unless v.nil? }
-          elsif !value.nil?
+            value.each { |inner, v| current[key][inner] = v unless nothing?(v) }
+          elsif !nothing?(value)
             current[key] = value
           end
         end
+      end
+
+      # nil, "", [] and {} all mean Nibble has nothing to say here.
+      # `false` and `0` do not — they are answers.
+      def nothing?(value)
+        value.nil? || (value.respond_to?(:empty?) && value.empty?)
       end
 
       # @param allow_missing [Boolean] treat a 404 as nothing there, rather
